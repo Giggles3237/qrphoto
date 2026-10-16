@@ -2,6 +2,7 @@
 
 import { CheckCircle2, Plus, Facebook, Share2 } from "lucide-react";
 import type { Media } from "@/types";
+import { SITE_URL } from "@/lib/site";
 
 interface UploadSuccessProps {
   count: number;
@@ -23,7 +24,10 @@ export function UploadSuccess({
     const shareData = {
       title: "My Photo from the Event",
       text: shareText || defaultText,
-      url: window.location.href.replace("/upload", "/gallery"),
+      url: new URL(
+        window.location.pathname.replace(/\/upload\/?$/, "/gallery"),
+        SITE_URL
+      ).href,
     };
 
     if (navigator.share) {

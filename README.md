@@ -1,36 +1,27 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# QRPhoto
 
-## Getting Started
+Event photo sharing for weddings, celebrations, and company events.
 
-First, run the development server:
+## Website
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Production: https://qrphoto.laskocreative.com
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`src/lib/site.ts` is the source of truth for the public address. Generated event QR codes, copied dashboard event links, and homepage metadata use this address, including when the dashboard is opened on another hostname. Local development still runs at http://localhost:3000; generated event links intentionally point to production.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Local development
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Copy `.env.example` to `.env.local` and fill in the Supabase and Cloudflare R2 values.
+2. Run `npm install`, then `npm run dev`.
+3. Open http://localhost:3000.
 
-## Learn More
+Run `npm run build` to check the production build.
 
-To learn more about Next.js, take a look at the following resources:
+## Homepage
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The public homepage introduces the service and links hosts to the existing event creation and sign-in flows. Guests continue to access their event through `/e/[slug]`. Example homepage photography is stored locally in `public/marketing` (Unsplash); the sample QR code links to the homepage.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Custom domain setup
 
-## Deploy on Vercel
+Attach `qrphoto.laskocreative.com` to this project's Production environment in Vercel. DNS for `laskocreative.com` is managed in Netlify; use the CNAME value provided by Vercel for the `qrphoto` record.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+For Google sign-in, configure Supabase Authentication URL settings with `https://qrphoto.laskocreative.com` as the Site URL and allow `https://qrphoto.laskocreative.com/api/auth/callback` as a redirect URL. Existing printed QR codes still contain their original address; download new codes to print the new address.

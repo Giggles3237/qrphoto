@@ -10,6 +10,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Download, Copy, Check } from "lucide-react";
+import { getEventUrl } from "@/lib/site";
 
 interface QRDisplayProps {
   eventId: string;
@@ -20,9 +21,7 @@ export function QRDisplay({ eventId, eventName }: QRDisplayProps) {
   const [copied, setCopied] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
 
-  const eventUrl = `${
-    typeof window !== "undefined" ? window.location.origin : ""
-  }/e/${eventId}`;
+  const eventUrl = getEventUrl(eventId);
 
   useEffect(() => {
     fetch(`/api/qr/${eventId}?format=png&size=512`)

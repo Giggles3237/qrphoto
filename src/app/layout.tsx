@@ -15,6 +15,7 @@ import {
   Lato 
 } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -87,6 +88,7 @@ const lato = Lato({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "QRPhoto - Event Photo Sharing",
   description:
     "Upload and share photos from events via QR code. No app or login required.",

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { generateQRPng, generateQRSvg } from "@/lib/qr/generate";
+import { getEventUrl } from "@/lib/site";
 
 export async function GET(
   request: NextRequest,
@@ -10,9 +11,7 @@ export async function GET(
   const format = searchParams.get("format") ?? "png";
   const size = parseInt(searchParams.get("size") ?? "512", 10);
 
-  // Use the actual origin from the request to ensure the QR code works on production/localhost automatically
-  const origin = request.nextUrl.origin;
-  const eventUrl = `${origin}/e/${eventId}`;
+  const eventUrl = getEventUrl(eventId);
 
   try {
     if (format === "svg") {
