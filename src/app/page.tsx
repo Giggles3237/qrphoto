@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, Camera, Check, Download, Heart, Images, LockKeyhole, MessageCircle, QrCode, ScanLine } from "lucide-react";
 import QRCode from "qrcode";
-import { SITE_URL } from "@/lib/site";
+import { CONTACT_EMAIL, CONTACT_URL, SITE_URL } from "@/lib/site";
 import styles from "./home.module.css";
 
 export const metadata: Metadata = {
@@ -20,12 +20,13 @@ export const metadata: Metadata = {
 };
 
 const steps = [
-  { number: "01", icon: QrCode, title: "Make it your event.", text: "Create an event, add your own look, and download its unique QR code for signs, invitations, or the table." },
+  { number: "01", icon: QrCode, title: "Tell us what you’re planning.", text: "Email us to discuss your event, the experience you have in mind, and how QRPhoto can bring your guests’ memories together." },
   { number: "02", icon: ScanLine, title: "Let everyone join in.", text: "Guests scan with their phone camera and upload their photos. No app to download. No guest account to create." },
   { number: "03", icon: Images, title: "Keep the whole story.", text: "Bring the photos together in your event gallery, then download your favorites to enjoy long after the last goodbye." },
 ];
 
 const questions = [
+  { question: "How do I get started?", answer: "Email us with your event type, date, and any questions. We’ll discuss what you need and help you plan your QRPhoto experience." },
   { question: "Do my guests need an app or an account?", answer: "No. Guests scan your event’s QR code with their phone camera, open the link, and upload from their browser. If you’ve protected your event with a passcode, they’ll enter that first." },
   { question: "Can I choose who sees the photos?", answer: "Yes. You can make an event unlisted or protect it with a passcode. You also choose whether to enable the guest gallery and when to allow uploads." },
   { question: "Can I make the event page match my celebration?", answer: "Yes. Customize your event’s logo, background, colors, fonts, and welcome text from the host dashboard." },
@@ -57,7 +58,7 @@ export default async function HomePage() {
             <h1 id="hero-title">Your people.<br />Their perspective.<br /><em>One beautiful album.</em></h1>
             <p className={styles.intro}>The big moments. The little ones you missed. Bring everyone’s event photos together with a simple QR code.</p>
             <div className={styles.heroActions}>
-              <Link href="/new" className={styles.primaryButton}>Create an event <ArrowRight size={18} aria-hidden="true" /></Link>
+              <a href={CONTACT_URL} className={styles.primaryButton}>Discuss your event <ArrowRight size={18} aria-hidden="true" /></a>
               <a href="#how-it-works" className={styles.textButton}>See how it works <ArrowDown size={16} aria-hidden="true" /></a>
             </div>
             <p className={styles.guestNote}><Check size={16} aria-hidden="true" /> No app or guest account needed. Just scan &amp; share.</p>
@@ -97,7 +98,7 @@ export default async function HomePage() {
           </div>
         </section>
         <section className={`${styles.section} ${styles.faq}`} aria-labelledby="faq-title"><div><p className={styles.eyebrow}>A FEW GOOD QUESTIONS</p><h2 id="faq-title">Glad you asked.</h2><p>Simple for your guests.<br />A little more detail for you.</p></div><div className={styles.questions}>{questions.map(({ question, answer }) => <details key={question}><summary>{question}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</div></section>
-        <section className={styles.finalCta} aria-labelledby="cta-title"><p className={styles.eyebrow}>DON’T LET THE GOOD ONES GET LOST.</p><h2 id="cta-title">Make room for <em>every memory.</em></h2><p>Your next gathering deserves more than a camera roll.</p><Link href="/new" className={styles.lightButton}>Create your event <ArrowRight size={18} aria-hidden="true" /></Link><small>Already have an event? <Link href="/admin/dashboard">Open your dashboard</Link></small></section>
+        <section className={styles.finalCta} aria-labelledby="cta-title"><p className={styles.eyebrow}>LET’S TALK ABOUT YOUR EVENT.</p><h2 id="cta-title">Make room for <em>every memory.</em></h2><p>Tell us what you’re planning. We’ll discuss how QRPhoto can fit your event.</p><a href={CONTACT_URL} className={styles.lightButton}>Discuss your event <ArrowRight size={18} aria-hidden="true" /></a><small>Opens your email app. You can also email <a href={CONTACT_URL}>{CONTACT_EMAIL}</a>.</small><small>Already have an event? <Link href="/admin/dashboard">Open your dashboard</Link></small></section>
       </main>
       <footer className={styles.footer}><Link href="/" className={styles.logo}><Camera size={20} aria-hidden="true" />QRPhoto<span className={styles.logoDot}>.</span></Link><p>A little closer, one photo at a time.</p><span>By Lasko Creative</span></footer>
     </div>

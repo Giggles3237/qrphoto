@@ -18,7 +18,7 @@ Run `npm run build` to check the production build.
 
 ## Homepage
 
-The public homepage introduces the service and links hosts to the existing event creation and sign-in flows. Guests continue to access their event through `/e/[slug]`. Example homepage photography is stored locally in `public/marketing` (Unsplash); the sample QR code links to the homepage.
+The public homepage introduces the service and invites visitors to email chris@laskocreative.com to discuss their event. The contact buttons open the visitor’s email app with a prefilled subject and event questions; visitors review and send the email themselves. The contact address and link are configured in `src/lib/site.ts`. Existing hosts can still sign in and open their dashboard. Guests continue to access their event through `/e/[slug]`. Example homepage photography is stored locally in `public/marketing` (Unsplash); the sample QR code links to the homepage.
 
 ## Custom domain setup
 
