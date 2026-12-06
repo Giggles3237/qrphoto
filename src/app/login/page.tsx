@@ -23,13 +23,34 @@ function LoginForm() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
+  const requestedPath = searchParams.get("redirect");
+  const destination = requestedPath && /^\/admin(?:\/[a-zA-Z0-9_-]+)*$/.test(requestedPath)
+    ? requestedPath
+    : "/admin/dashboard";
+  const isNewEvent = destination === "/admin/events/new";
+  const [creatingAccount, setCreatingAccount] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setNotice(null);
     setLoading(true);
 
     const supabase = createClient();
+    if (creatingAccount) {
+      const callback = new URL("/api/auth/callback", window.location.origin);
+      callback.searchParams.set("next", destination);
+      const { data, error } = await supabase.auth.signUp({
+        email, password, options: { emailRedirectTo: callback.toString() },
+      });
+      setLoading(false);
+      if (error) return setError(error.message);
+      if (!data.session) return setNotice("Check your email to confirm your account, then open the link on this device.");
+      router.push(destination);
+      router.refresh();
+      return;
+    }
     const { error } = await supabase.auth.signInWithPassword({
       email,
       password,
@@ -41,8 +62,7 @@ function LoginForm() {
       return;
     }
 
-    const redirect = searchParams.get("redirect") || "/admin/dashboard";
-    router.push(redirect);
+    router.push(destination);
     router.refresh();
   }
 
@@ -53,7 +73,7 @@ function LoginForm() {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${origin}/api/auth/callback?next=${searchParams.get("redirect") || "/admin/dashboard"}`,
+        redirectTo: `${origin}/api/auth/callback?next=${encodeURIComponent(destination)}`,
       },
     });
 
@@ -69,6 +89,7 @@ function LoginForm() {
           Password updated. Sign in with your new password.
         </p>
       )}
+      {notice && <p role="status" className="text-sm">{notice}</p>}
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
           <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
@@ -89,23 +110,36 @@ function LoginForm() {
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
             <Label htmlFor="password">Password</Label>
-            <Link href="/reset-password" className="text-sm text-primary underline">
-              Forgot password?
-            </Link>
+            {!creatingAccount && (
+              <Link href="/reset-password" className="text-sm text-primary underline">
+                Forgot password?
+              </Link>
+            )}
           </div>
           <Input
             id="password"
             type="password"
+            autoComplete={creatingAccount ? "new-password" : "current-password"}
+            minLength={creatingAccount ? 8 : undefined}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
           />
         </div>
         <Button type="submit" className="w-full" disabled={loading}>
-          {loading ? "Signing in..." : "Sign in"}
+          {loading ? "Please wait…" : creatingAccount ? "Create host account" : "Sign in"}
         </Button>
       </form>
 
+      {isNewEvent && (
+        <button type="button" className="text-sm text-primary underline" disabled={loading} onClick={() => {
+          setCreatingAccount(!creatingAccount);
+          setError(null);
+          setNotice(null);
+        }}>
+          {creatingAccount ? "Already have an account? Sign in" : "New to QRPhoto? Create a host account"}
+        </button>
+      )}
       <div className="relative">
         <div className="absolute inset-0 flex items-center">
           <span className="w-full border-t" />

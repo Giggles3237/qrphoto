@@ -4,6 +4,8 @@ import Link from "next/link";
 import { ArrowDown, ArrowRight, Camera, Check, Download, Heart, Images, LockKeyhole, MessageCircle, QrCode, ScanLine } from "lucide-react";
 import QRCode from "qrcode";
 import { CONTACT_EMAIL, CONTACT_URL, SITE_URL } from "@/lib/site";
+import { EVENT_PRICE } from "@/lib/event-price";
+import { checkoutIsConfigured } from "@/lib/stripe";
 import styles from "./home.module.css";
 
 export const metadata: Metadata = {
@@ -34,6 +36,9 @@ const questions = [
 ];
 
 export default async function HomePage() {
+  const paidCheckout = checkoutIsConfigured();
+  const actionHref = paidCheckout ? "/new" : CONTACT_URL;
+  const actionLabel = paidCheckout ? `Create an event · ${EVENT_PRICE}` : "Discuss your event";
   // The sample code opens the homepage rather than an event that does not exist.
   const qrCode = await QRCode.toDataURL(SITE_URL, {
     width: 180, margin: 1, errorCorrectionLevel: "M",
@@ -58,7 +63,7 @@ export default async function HomePage() {
             <h1 id="hero-title">Your people.<br />Their perspective.<br /><em>One beautiful album.</em></h1>
             <p className={styles.intro}>The big moments. The little ones you missed. Bring everyone’s event photos together with a simple QR code.</p>
             <div className={styles.heroActions}>
-              <a href={CONTACT_URL} className={styles.primaryButton}>Discuss your event <ArrowRight size={18} aria-hidden="true" /></a>
+              <a href={actionHref} className={styles.primaryButton}>{actionLabel} <ArrowRight size={18} aria-hidden="true" /></a>
               <a href="#how-it-works" className={styles.textButton}>See how it works <ArrowDown size={16} aria-hidden="true" /></a>
             </div>
             <p className={styles.guestNote}><Check size={16} aria-hidden="true" /> No app or guest account needed. Just scan &amp; share.</p>
@@ -81,7 +86,7 @@ export default async function HomePage() {
         <div className={styles.occasions}><span>A PLACE FOR EVERY PERSPECTIVE</span><p>Weddings <i>✳</i> Family celebrations <i>✳</i> Company events <i>✳</i> Just-because gatherings</p></div>
         <section className={styles.section} id="how-it-works" aria-labelledby="how-title">
           <div className={styles.sectionHeading}><p className={styles.eyebrow}>LESS CHASING PHOTOS. MORE MAKING MEMORIES.</p><h2 id="how-title">A little code.<br /><em>A whole lot of connection.</em></h2><p>Skip the scattered group texts and “send me that photo.”<br />Give every memory a place to land.</p></div>
-          <div className={styles.steps}>{steps.map(({ number, icon: Icon, title, text }) => <article key={number} className={styles.step}><div className={styles.stepTop}><Icon size={28} strokeWidth={1.5} aria-hidden="true" /><span>{number}</span></div><h3>{title}</h3><p>{text}</p></article>)}</div>
+          <div className={styles.steps}>{steps.map(({ number, icon: Icon, title, text }) => <article key={number} className={styles.step}><div className={styles.stepTop}><Icon size={28} strokeWidth={1.5} aria-hidden="true" /><span>{number}</span></div><h3>{paidCheckout && number === "01" ? "Create your event." : title}</h3><p>{paidCheckout && number === "01" ? "Sign in, pay once, and customize your event page and QR code." : text}</p></article>)}</div>
         </section>
         <section className={styles.details} id="made-for-you" aria-labelledby="details-title">
           <div className={styles.detailsVisual}>
@@ -97,8 +102,8 @@ export default async function HomePage() {
             </ul>
           </div>
         </section>
-        <section className={`${styles.section} ${styles.faq}`} aria-labelledby="faq-title"><div><p className={styles.eyebrow}>A FEW GOOD QUESTIONS</p><h2 id="faq-title">Glad you asked.</h2><p>Simple for your guests.<br />A little more detail for you.</p></div><div className={styles.questions}>{questions.map(({ question, answer }) => <details key={question}><summary>{question}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</div></section>
-        <section className={styles.finalCta} aria-labelledby="cta-title"><p className={styles.eyebrow}>LET’S TALK ABOUT YOUR EVENT.</p><h2 id="cta-title">Make room for <em>every memory.</em></h2><p>Tell us what you’re planning. We’ll discuss how QRPhoto can fit your event.</p><a href={CONTACT_URL} className={styles.lightButton}>Discuss your event <ArrowRight size={18} aria-hidden="true" /></a><small>Opens your email app. You can also email <a href={CONTACT_URL}>{CONTACT_EMAIL}</a>.</small><small>Already have an event? <Link href="/admin/dashboard">Open your dashboard</Link></small></section>
+        <section className={`${styles.section} ${styles.faq}`} aria-labelledby="faq-title"><div><p className={styles.eyebrow}>A FEW GOOD QUESTIONS</p><h2 id="faq-title">Glad you asked.</h2><p>Simple for your guests.<br />A little more detail for you.</p></div><div className={styles.questions}>{questions.map(({ question, answer }) => <details key={question}><summary>{question}<span aria-hidden="true">+</span></summary><p>{paidCheckout && question === "How do I get started?" ? `Sign in and pay ${EVENT_PRICE} for one event. Then set up your event and share your QR code.` : answer}</p></details>)}</div></section>
+        <section className={styles.finalCta} aria-labelledby="cta-title"><p className={styles.eyebrow}>LET’S TALK ABOUT YOUR EVENT.</p><h2 id="cta-title">Make room for <em>every memory.</em></h2><p>{paidCheckout ? "Set up your event and get a QR code your guests can scan to share their photos." : "Tell us what you’re planning. We’ll discuss how QRPhoto can fit your event."}</p><a href={actionHref} className={styles.lightButton}>{actionLabel} <ArrowRight size={18} aria-hidden="true" /></a><small>Questions? Email <a href={CONTACT_URL}>{CONTACT_EMAIL}</a>.</small><small>Already have an event? <Link href="/admin/dashboard">Open your dashboard</Link></small></section>
       </main>
       <footer className={styles.footer}><Link href="/" className={styles.logo}><Camera size={20} aria-hidden="true" />QRPhoto<span className={styles.logoDot}>.</span></Link><p>A little closer, one photo at a time.</p><span>By Lasko Creative</span></footer>
     </div>

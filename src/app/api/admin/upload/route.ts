@@ -13,15 +13,25 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    const [event, purchase, operator] = await Promise.all([
+      supabase.from("events").select("owner_id").limit(1).maybeSingle(),
+      supabase.from("event_purchases").select("stripe_session_id").is("used_at", null).limit(1).maybeSingle(),
+      supabase.from("legacy_event_operators").select("user_id").limit(1).maybeSingle(),
+    ]);
+    if (!event.data && !purchase.data && !operator.data) {
+      return NextResponse.json({ error: "An event purchase is required" }, { status: 403 });
+    }
+
     const formData = await request.formData();
     const file = formData.get("file") as File;
 
-    if (!file) {
-      return NextResponse.json({ error: "No file provided" }, { status: 400 });
+    if (!(file instanceof File) || file.size > 4 * 1024 * 1024 ||
+        !["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type)) {
+      return NextResponse.json({ error: "Choose a JPG, PNG, WebP or GIF image up to 4 MB" }, { status: 400 });
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
-    const fileExtension = file.name.split(".").pop();
+    const fileExtension = file.type.split("/")[1];
     const fileName = `brands/uploads/${nanoid()}.${fileExtension}`;
 
     await r2Client.send(

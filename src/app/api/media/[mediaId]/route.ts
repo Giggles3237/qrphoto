@@ -8,7 +8,7 @@ export async function GET(
   { params }: { params: Promise<{ mediaId: string }> }
 ) {
   const { mediaId } = await params;
-  const supabase = createAdminClient();
+  const supabase = await createClient();
 
   const { data: media, error } = await supabase
     .from("media")
@@ -40,7 +40,7 @@ export async function DELETE(
   const admin = createAdminClient();
 
   // Get media record first
-  const { data: media } = await admin
+  const { data: media } = await supabase
     .from("media")
     .select("*")
     .eq("id", mediaId)

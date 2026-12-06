@@ -49,7 +49,9 @@ export async function middleware(request: NextRequest) {
   // Redirect logged-in users away from login page
   if (isLoginPage && user) {
     const url = request.nextUrl.clone();
-    url.pathname = "/admin/dashboard";
+    const destination = url.searchParams.get("redirect");
+    url.pathname = destination === "/admin/events/new" ? destination : "/admin/dashboard";
+    url.search = "";
     return NextResponse.redirect(url);
   }
 

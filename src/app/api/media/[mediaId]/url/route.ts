@@ -1,3 +1,5 @@
+import { canAccessGuestFeature, canManageEvent } from "@/lib/event-access";
+import { createClient } from "@/lib/supabase/server";
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { generateDownloadUrl } from "@/lib/r2/presign";
@@ -17,7 +19,10 @@ export async function GET(
     .eq("id", mediaId)
     .single();
 
-  if (!media) {
+  if (!media || (
+    !(media.status === "ready" && variant !== "original" && await canAccessGuestFeature(media.event_id, "gallery_enabled")) &&
+    !(await canManageEvent(await createClient(), media.event_id))
+  )) {
     return NextResponse.json({ error: "Media not found" }, { status: 404 });
   }
 
