@@ -4,9 +4,11 @@ import Link from "next/link";
 import { ArrowDown, ArrowRight, Camera, Check, Download, Heart, Images, LockKeyhole, MessageCircle, QrCode, ScanLine } from "lucide-react";
 import QRCode from "qrcode";
 import { CONTACT_EMAIL, CONTACT_URL, SITE_URL } from "@/lib/site";
-import { EVENT_PRICE } from "@/lib/event-price";
+import { EVENT_PRICE, HOLIDAY_CODE, HOLIDAY_PRICE, holidayOfferIsActive } from "@/lib/event-price";
 import { checkoutIsConfigured } from "@/lib/stripe";
 import styles from "./home.module.css";
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "QRPhoto | Every guest. Every angle. Every memory.",
@@ -37,6 +39,7 @@ const questions = [
 
 export default async function HomePage() {
   const paidCheckout = checkoutIsConfigured();
+  const holiday = paidCheckout && holidayOfferIsActive();
   const actionHref = paidCheckout ? "/new" : CONTACT_URL;
   const actionLabel = paidCheckout ? `Create an event · ${EVENT_PRICE}` : "Discuss your event";
   // The sample code opens the homepage rather than an event that does not exist.
@@ -66,6 +69,7 @@ export default async function HomePage() {
               <a href={actionHref} className={styles.primaryButton}>{actionLabel} <ArrowRight size={18} aria-hidden="true" /></a>
               <a href="#how-it-works" className={styles.textButton}>See how it works <ArrowDown size={16} aria-hidden="true" /></a>
             </div>
+            {holiday && <p className={styles.holidayOffer}><strong>Holiday offer</strong> Get one event for {HOLIDAY_PRICE} with <strong>{HOLIDAY_CODE}</strong> through December 31.</p>}
             <p className={styles.guestNote}><Check size={16} aria-hidden="true" /> No app or guest account needed. Just scan &amp; share.</p>
           </div>
           <div className={styles.heroVisual} aria-label="Illustration of a shared event album">
@@ -102,7 +106,7 @@ export default async function HomePage() {
             </ul>
           </div>
         </section>
-        <section className={`${styles.section} ${styles.faq}`} aria-labelledby="faq-title"><div><p className={styles.eyebrow}>A FEW GOOD QUESTIONS</p><h2 id="faq-title">Glad you asked.</h2><p>Simple for your guests.<br />A little more detail for you.</p></div><div className={styles.questions}>{questions.map(({ question, answer }) => <details key={question}><summary>{question}<span aria-hidden="true">+</span></summary><p>{paidCheckout && question === "How do I get started?" ? `Sign in and pay ${EVENT_PRICE} for one event. Then set up your event and share your QR code.` : answer}</p></details>)}</div></section>
+        <section className={`${styles.section} ${styles.faq}`} aria-labelledby="faq-title"><div><p className={styles.eyebrow}>A FEW GOOD QUESTIONS</p><h2 id="faq-title">Glad you asked.</h2><p>Simple for your guests.<br />A little more detail for you.</p></div><div className={styles.questions}>{questions.map(({ question, answer }) => <details key={question}><summary>{question}<span aria-hidden="true">+</span></summary><p>{paidCheckout && question === "How do I get started?" ? `Sign in and pay ${holiday ? HOLIDAY_PRICE + " with " + HOLIDAY_CODE : EVENT_PRICE} for one event. Then set up your event and share your QR code.` : answer}</p></details>)}</div></section>
         <section className={styles.finalCta} aria-labelledby="cta-title"><p className={styles.eyebrow}>LET’S TALK ABOUT YOUR EVENT.</p><h2 id="cta-title">Make room for <em>every memory.</em></h2><p>{paidCheckout ? "Set up your event and get a QR code your guests can scan to share their photos." : "Tell us what you’re planning. We’ll discuss how QRPhoto can fit your event."}</p><a href={actionHref} className={styles.lightButton}>{actionLabel} <ArrowRight size={18} aria-hidden="true" /></a><small>Questions? Email <a href={CONTACT_URL}>{CONTACT_EMAIL}</a>.</small><small>Already have an event? <Link href="/admin/dashboard">Open your dashboard</Link></small></section>
       </main>
       <footer className={styles.footer}><Link href="/" className={styles.logo}><Camera size={20} aria-hidden="true" />QRPhoto<span className={styles.logoDot}>.</span></Link><p>A little closer, one photo at a time.</p><span>By Lasko Creative</span></footer>
