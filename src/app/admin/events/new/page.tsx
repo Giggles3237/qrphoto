@@ -44,7 +44,10 @@ export default async function NewEventPage({
       {checkout === "complete" ? (
         <>
           <p role="status">We’re waiting for Stripe to confirm your order. You can refresh in a moment.</p>
-          <Button asChild><a href="/admin/events/new?checkout=complete">Check order status</a></Button>
+          <form method="get">
+            <input type="hidden" name="checkout" value="complete" />
+            <Button type="submit">Check order status</Button>
+          </form>
         </>
       ) : (
         <form action={startCheckout} className="space-y-4">
