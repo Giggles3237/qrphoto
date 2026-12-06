@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -63,6 +64,11 @@ function LoginForm() {
 
   return (
     <div className="space-y-4">
+      {searchParams.get("password") === "updated" && (
+        <p role="status" className="rounded-md bg-muted p-3 text-sm">
+          Password updated. Sign in with your new password.
+        </p>
+      )}
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
           <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
@@ -81,7 +87,12 @@ function LoginForm() {
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="password">Password</Label>
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor="password">Password</Label>
+            <Link href="/reset-password" className="text-sm text-primary underline">
+              Forgot password?
+            </Link>
+          </div>
           <Input
             id="password"
             type="password"
