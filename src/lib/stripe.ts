@@ -1,7 +1,8 @@
 import Stripe from "stripe";
 
 export function checkoutIsConfigured() {
-  return Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET);
+  return process.env.QRPHOTO_CHECKOUT_ENABLED === "true" &&
+    Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET);
 }
 
 export function createStripeClient() {
