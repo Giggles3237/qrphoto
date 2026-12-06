@@ -5,7 +5,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { SITE_URL } from "@/lib/site";
 import { checkoutIsConfigured, createStripeClient } from "@/lib/stripe";
-import { EVENT_CURRENCY, EVENT_PRICE_CENTS } from "@/lib/event-price";
+import { checkoutPriceInCents, EVENT_CURRENCY, HOLIDAY_CODE, HOLIDAY_PRICE_CENTS } from "@/lib/event-price";
 
 const newEventPath = "/admin/events/new";
 
@@ -22,27 +22,38 @@ export async function startCheckout(formData: FormData) {
   if (error) redirect(newEventPath + "?checkout=error");
   if (purchase) redirect(newEventPath);
 
+  const code = String(formData.get("promo") ?? "").trim().toUpperCase();
+  const amount = checkoutPriceInCents(code);
+  if (amount === null) redirect(newEventPath + "?checkout=invalid-code");
+  const holiday = amount === HOLIDAY_PRICE_CENTS;
+
   let url: string | null = null;
   try {
     const stripe = createStripeClient();
     const origin = new URL(process.env.STRIPE_CHECKOUT_ORIGIN ?? SITE_URL).origin;
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
+      branding_settings: {
+        display_name: "QRPhoto",
+        logo: { type: "url", url: `${SITE_URL}/checkout-logo.png` },
+        button_color: "#214b3d",
+        border_style: "rounded",
+      },
       allowed_payment_method_types: ["card"],
       customer_email: user.email,
       client_reference_id: user.id,
-      metadata: { product: "qrphoto_event" },
+      metadata: { product: "qrphoto_event", ...(holiday ? { promotion: HOLIDAY_CODE } : {}) },
       line_items: [{
         quantity: 1,
         price_data: {
           currency: EVENT_CURRENCY,
-          unit_amount: EVENT_PRICE_CENTS,
-          product_data: { name: "QRPhoto · One event" },
+          unit_amount: amount,
+          product_data: { name: holiday ? "QRPhoto · One event (20% holiday offer)" : "QRPhoto · One event" },
         },
       }],
       success_url: origin + newEventPath + "?checkout=complete",
       cancel_url: origin + newEventPath + "?checkout=cancelled",
-    }, { idempotencyKey: `qrphoto-event-${user.id}-${attempt.data}` });
+    }, { idempotencyKey: `qrphoto-event-${user.id}-${attempt.data}-${amount}-qrphoto-brand` });
     url = session.url;
   } catch (error) {
     console.error("Could not create QRPhoto checkout", error instanceof Error ? error.name : "unknown");

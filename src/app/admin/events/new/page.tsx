@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { EventForm } from "@/components/admin/event-form";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { EVENT_PRICE } from "@/lib/event-price";
+import { EVENT_PRICE, HOLIDAY_CODE, HOLIDAY_PRICE, holidayOfferIsActive } from "@/lib/event-price";
 import { checkoutIsConfigured } from "@/lib/stripe";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { startCheckout } from "./checkout";
@@ -32,6 +34,8 @@ export default async function NewEventPage({
     return <p>Event setup is currently unavailable. Please try again shortly.</p>;
   }
 
+  const holiday = holidayOfferIsActive();
+
   return (
     <section className="max-w-lg space-y-4">
       <h1 className="text-3xl font-bold">Create your QRPhoto event</h1>
@@ -45,8 +49,16 @@ export default async function NewEventPage({
         <form action={startCheckout} className="space-y-4">
           {checkout === "cancelled" && <p role="status">Checkout was closed. You can try again when you’re ready.</p>}
           {checkout === "error" && <p role="alert">Checkout is unavailable. Please try again shortly.</p>}
+          {checkout === "invalid-code" && <p role="alert">That promo code is invalid or has expired. Check the code or continue without one.</p>}
+          {holiday && (
+            <div className="space-y-2">
+              <Label htmlFor="promo">Promo code (optional)</Label>
+              <Input id="promo" name="promo" autoComplete="off" autoCapitalize="characters" maxLength={32} aria-describedby="promo-description" />
+              <p id="promo-description" className="text-sm text-muted-foreground">Use {HOLIDAY_CODE} for 20% off. You’ll pay {HOLIDAY_PRICE} in Stripe Checkout.</p>
+            </div>
+          )}
           <input type="hidden" name="attempt" value={randomUUID()} />
-          <Button type="submit">Pay {EVENT_PRICE} with Stripe</Button>
+          <Button type="submit">{holiday ? "Continue to Stripe" : `Pay ${EVENT_PRICE} with Stripe`}</Button>
         </form>
       )}
     </section>
