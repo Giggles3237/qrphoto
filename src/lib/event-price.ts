@@ -7,6 +7,7 @@ const dollars = new Intl.NumberFormat("en-US", {
 });
 
 export const EVENT_PRICE = dollars.format(EVENT_PRICE_CENTS / 100);
+export const COMP_EVENT_PROMOTION = "private_comp";
 export const HOLIDAY_CODE = "HOLIDAY20";
 export const HOLIDAY_PRICE_CENTS = Math.round(EVENT_PRICE_CENTS * 0.8);
 export const HOLIDAY_PRICE = dollars.format(HOLIDAY_PRICE_CENTS / 100);

@@ -24,7 +24,7 @@ export default async function NewEventPage({
     return (
       <div>
         <h1 className="mb-6 text-3xl font-bold">Create Event</h1>
-        {checkout === "complete" && <p role="status" className="mb-4">Payment confirmed. Set up your event below.</p>}
+        {checkout === "complete" && <p role="status" className="mb-4">Order confirmed. Set up your event below.</p>}
         <EventForm mode="create" />
       </div>
     );
@@ -35,6 +35,7 @@ export default async function NewEventPage({
   }
 
   const holiday = holidayOfferIsActive();
+  const acceptsCode = holiday || Boolean(process.env.QRPHOTO_COMP_PROMOTION_ID);
 
   return (
     <section className="max-w-lg space-y-4">
@@ -42,23 +43,23 @@ export default async function NewEventPage({
       <p>One event for {EVENT_PRICE}. Guests scan your QR code to share their photos.</p>
       {checkout === "complete" ? (
         <>
-          <p role="status">We’re waiting for Stripe to confirm your payment. You can refresh in a moment.</p>
-          <Button asChild><a href="/admin/events/new?checkout=complete">Check payment status</a></Button>
+          <p role="status">We’re waiting for Stripe to confirm your order. You can refresh in a moment.</p>
+          <Button asChild><a href="/admin/events/new?checkout=complete">Check order status</a></Button>
         </>
       ) : (
         <form action={startCheckout} className="space-y-4">
           {checkout === "cancelled" && <p role="status">Checkout was closed. You can try again when you’re ready.</p>}
           {checkout === "error" && <p role="alert">Checkout is unavailable. Please try again shortly.</p>}
           {checkout === "invalid-code" && <p role="alert">That promo code is invalid or has expired. Check the code or continue without one.</p>}
-          {holiday && (
+          {acceptsCode && (
             <div className="space-y-2">
               <Label htmlFor="promo">Promo code (optional)</Label>
-              <Input id="promo" name="promo" autoComplete="off" autoCapitalize="characters" maxLength={32} aria-describedby="promo-description" />
-              <p id="promo-description" className="text-sm text-muted-foreground">Use {HOLIDAY_CODE} for 20% off. You’ll pay {HOLIDAY_PRICE} in Stripe Checkout.</p>
+              <Input id="promo" name="promo" autoComplete="off" autoCapitalize="characters" maxLength={64} aria-describedby={holiday ? "promo-description" : undefined} />
+              {holiday && <p id="promo-description" className="text-sm text-muted-foreground">Use {HOLIDAY_CODE} for 20% off. You’ll pay {HOLIDAY_PRICE} in Stripe Checkout.</p>}
             </div>
           )}
           <input type="hidden" name="attempt" value={randomUUID()} />
-          <Button type="submit">{holiday ? "Continue to Stripe" : `Pay ${EVENT_PRICE} with Stripe`}</Button>
+          <Button type="submit">{acceptsCode ? "Continue to Stripe" : `Pay ${EVENT_PRICE} with Stripe`}</Button>
         </form>
       )}
     </section>
