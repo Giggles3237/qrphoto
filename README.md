@@ -25,3 +25,13 @@ The public homepage introduces the service and invites visitors to email chris@l
 Attach `qrphoto.laskocreative.com` to this project's Production environment in Vercel. DNS for `laskocreative.com` is managed in Netlify; use the CNAME value provided by Vercel for the `qrphoto` record.
 
 For Google sign-in, configure Supabase Authentication URL settings with `https://qrphoto.laskocreative.com` as the Site URL and allow `https://qrphoto.laskocreative.com/api/auth/callback` as a redirect URL. Existing printed QR codes still contain their original address; download new codes to print the new address.
+
+## Password recovery
+
+In Supabase Authentication, add `https://qrphoto.laskocreative.com/reset-password` to the allowed redirect URLs. Set the **Reset Password** email template's link to the following, with email-provider click tracking disabled:
+
+```html
+<a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}">Reset your QRPhoto password</a>
+```
+
+Configure a custom SMTP sender before inviting customers. Test that a reset email arrives in an external inbox, opens on a second device, accepts a matching new password, and allows the host to sign in again. Verify that reusing the email link asks the host to request a new one.
