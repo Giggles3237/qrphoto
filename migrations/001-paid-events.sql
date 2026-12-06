@@ -1,11 +1,28 @@
 BEGIN;
 
+-- For an existing installation, set the approved Auth UUIDs in your deployment copy.
+-- SET LOCAL qrphoto.legacy_operator_ids = 'uuid1,uuid2';
+
 ALTER TABLE public.events ADD COLUMN owner_id uuid REFERENCES auth.users(id);
 CREATE INDEX events_owner_idx ON public.events(owner_id);
 
 CREATE TABLE public.legacy_event_operators (
   user_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE
 );
+DO $$
+DECLARE
+  operator_ids text := nullif(btrim(current_setting('qrphoto.legacy_operator_ids', true)), '');
+BEGIN
+  IF operator_ids IS NULL THEN
+    IF EXISTS (SELECT 1 FROM public.events) THEN
+      RAISE EXCEPTION 'Set qrphoto.legacy_operator_ids before migrating existing events';
+    END IF;
+  ELSE
+    INSERT INTO public.legacy_event_operators (user_id)
+    SELECT DISTINCT btrim(id)::uuid FROM unnest(string_to_array(operator_ids, ',')) AS ids(id);
+  END IF;
+END $$;
+
 CREATE TABLE public.event_purchases (
   stripe_session_id text PRIMARY KEY,
   user_id uuid NOT NULL REFERENCES auth.users(id),
