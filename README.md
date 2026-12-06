@@ -45,3 +45,7 @@ QRPhoto sells one event for $49.00 USD using Stripe Checkout. The signed webhook
 3. Enable host email signup and confirmations in Supabase, with custom SMTP and an allowed redirect for the auth callback (including `?next=/admin/events/new`). Configure the recovery flow described above.
 4. In Stripe test mode, create a host account, pay, create the event, verify a second host cannot manage it, and test guest QR uploads, gallery access, and host downloads. Verify cancellation and webhook replay, and confirm that a second event needs another purchase.
 5. Set the refund and gallery retention policies before live checkout. Refunds and disputes need manual reconciliation in this version. Review sales tax handling before enabling production payments. Production settings and live Stripe credentials are managed outside this repository.
+
+### Private complimentary event
+
+Create a Stripe coupon for 100% off a one-time order, then create a promotion code with a single redemption and an expiration date. Use a random code you only share with the intended user. Set the promotion-code object's `promo_…` ID as `QRPHOTO_COMP_PROMOTION_ID` in the matching Vercel environment and redeploy. Enter the private code in QRPhoto, then complete the $0 Stripe order. The Stripe webhook grants one event to that signed-in host. Remove the setting after the test if you no longer need it.

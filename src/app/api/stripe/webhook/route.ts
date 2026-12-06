@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { z } from "zod";
-import { EVENT_CURRENCY, expectedPaidAmount } from "@/lib/event-price";
+import { COMP_EVENT_PROMOTION, EVENT_CURRENCY, EVENT_PRICE_CENTS, expectedPaidAmount } from "@/lib/event-price";
 import { createStripeClient } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -25,9 +25,15 @@ export async function POST(request: Request) {
   const session = event.data.object;
   const host = z.uuid().safeParse(session.client_reference_id);
   const expectedAmount = expectedPaidAmount(session.metadata?.promotion);
+  const confirmed = session.metadata?.promotion === COMP_EVENT_PROMOTION
+    ? event.type === "checkout.session.completed" &&
+      session.status === "complete" && session.payment_intent === null &&
+      (session.payment_status === "no_payment_required" || session.payment_status === "paid") &&
+      session.amount_total === 0 &&
+      session.amount_subtotal === EVENT_PRICE_CENTS && session.total_details?.amount_discount === EVENT_PRICE_CENTS
+    : session.payment_status === "paid" && expectedAmount !== null && session.amount_total === expectedAmount;
   if (session.metadata?.product !== "qrphoto_event" || session.mode !== "payment" ||
-      session.payment_status !== "paid" || session.currency !== EVENT_CURRENCY ||
-      expectedAmount === null || session.amount_total !== expectedAmount || !host.success ||
+      !confirmed || session.currency !== EVENT_CURRENCY || !host.success ||
       event.livemode !== process.env.STRIPE_SECRET_KEY.includes("_live_")) {
     return NextResponse.json({ received: true });
   }
