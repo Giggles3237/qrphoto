@@ -5,7 +5,10 @@ import { cookies } from 'next/headers';
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get('code');
-  const next = searchParams.get('next') ?? '/admin/dashboard';
+  const requestedPath = searchParams.get('next');
+  const next = requestedPath && /^\/admin(?:\/[a-zA-Z0-9_-]+)*$/.test(requestedPath)
+    ? requestedPath
+    : '/admin/dashboard';
 
   if (code) {
     const cookieStore = await cookies();

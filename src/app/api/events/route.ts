@@ -81,13 +81,15 @@ export async function POST(request: NextRequest) {
     }
 
     const admin = createAdminClient();
-    const { data: event, error } = await admin
-      .from("events")
-      .insert(insertData)
-      .select()
-      .single();
+    const { data: event, error } = await admin.rpc("create_paid_event", {
+      host_id: user.id,
+      payload: insertData,
+    }).single();
 
     if (error) {
+      if (error.code === "PT402") {
+        return NextResponse.json({ error: "Purchase an event before creating it" }, { status: 402 });
+      }
       if (error.code === "23505") {
         return NextResponse.json(
           { error: "An event with this slug already exists" },

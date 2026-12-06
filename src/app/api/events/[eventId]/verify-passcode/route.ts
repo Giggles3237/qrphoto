@@ -46,7 +46,7 @@ export async function POST(
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     maxAge: 24 * 60 * 60, // 24 hours
-    path: `/e/${eventId}`,
+    path: "/",
   });
 
   return response;

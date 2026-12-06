@@ -1,25 +1,26 @@
+import { canAccessGuestFeature } from "@/lib/event-access";
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const eventId = searchParams.get("event_id");
-  const status = searchParams.get("status");
   const cursor = searchParams.get("cursor");
-  const limit = parseInt(searchParams.get("limit") ?? "24", 10);
+  const limit = Math.max(1, Math.min(50, parseInt(searchParams.get("limit") ?? "", 10) || 24));
+
+  if (!eventId || !(await canAccessGuestFeature(eventId, "gallery_enabled"))) {
+    return NextResponse.json({ error: "Gallery not found" }, { status: 404 });
+  }
 
   const supabase = createAdminClient();
 
   let query = supabase
     .from("media")
     .select("*")
-    .eq("status", status ?? "ready")
+    .eq("status", "ready")
+    .eq("event_id", eventId)
     .order("uploaded_at", { ascending: false })
     .limit(limit);
-
-  if (eventId) {
-    query = query.eq("event_id", eventId);
-  }
 
   if (cursor) {
     query = query.lt("uploaded_at", cursor);

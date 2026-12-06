@@ -1,3 +1,4 @@
+import { canManageEvent } from "@/lib/event-access";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -10,7 +11,10 @@ export async function GET(
   { params }: { params: Promise<{ eventId: string }> }
 ) {
   const { eventId } = await params;
-  const supabase = createAdminClient();
+  const supabase = await createClient();
+  if (!(await canManageEvent(supabase, eventId))) {
+    return NextResponse.json({ error: "Event not found" }, { status: 404 });
+  }
 
   const { data: event, error } = await supabase
     .from("events")
@@ -37,6 +41,10 @@ export async function PATCH(
 
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  if (!(await canManageEvent(supabase, eventId))) {
+    return NextResponse.json({ error: "Event not found" }, { status: 404 });
   }
 
   const body = await request.json();
@@ -83,6 +91,10 @@ export async function DELETE(
 
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  if (!(await canManageEvent(supabase, eventId))) {
+    return NextResponse.json({ error: "Event not found" }, { status: 404 });
   }
 
   // Delete all R2 objects for this event

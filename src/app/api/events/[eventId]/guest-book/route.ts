@@ -1,3 +1,4 @@
+import { canAccessGuestFeature, canManageEvent } from "@/lib/event-access";
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -7,6 +8,9 @@ export async function GET(
   { params }: { params: Promise<{ eventId: string }> }
 ) {
   const { eventId } = await params;
+  if (!(await canAccessGuestFeature(eventId, "guest_book_enabled"))) {
+    return NextResponse.json({ error: "Guest book not found" }, { status: 404 });
+  }
   const supabase = createAdminClient();
 
   const { data, error } = await supabase
@@ -36,25 +40,10 @@ export async function POST(
     );
   }
 
+  if (!(await canAccessGuestFeature(eventId, "guest_book_enabled"))) {
+    return NextResponse.json({ error: "Guest book not found" }, { status: 404 });
+  }
   const supabase = createAdminClient();
-  
-  // Verify event exists and guest book is enabled
-  const { data: event, error: eventError } = await supabase
-    .from("events")
-    .select("guest_book_enabled")
-    .eq("id", eventId)
-    .single();
-
-  if (eventError || !event) {
-    return NextResponse.json({ error: "Event not found" }, { status: 404 });
-  }
-
-  if (!event.guest_book_enabled) {
-    return NextResponse.json(
-      { error: "Guest book is disabled for this event" },
-      { status: 403 }
-    );
-  }
 
   const { data, error } = await supabase
     .from("guest_book_entries")
@@ -87,6 +76,10 @@ export async function DELETE(
 
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  if (!(await canManageEvent(supabase, eventId))) {
+    return NextResponse.json({ error: "Event not found" }, { status: 404 });
   }
 
   const admin = createAdminClient();

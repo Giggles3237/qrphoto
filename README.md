@@ -35,3 +35,13 @@ In Supabase Authentication, add `https://qrphoto.laskocreative.com/reset-passwor
 ```
 
 Configure a custom SMTP sender before inviting customers. Test that a reset email arrives in an external inbox, opens on a second device, accepts a matching new password, and allows the host to sign in again. Verify that reusing the email link asks the host to request a new one.
+
+## Paid events
+
+QRPhoto sells one event for $49.00 USD using Stripe Checkout. The signed webhook grants one event purchase per completed Checkout Session, and event creation consumes it in the same database transaction as the event insert.
+
+1. Apply the base schema for a fresh environment, then apply `migrations/001-paid-events.sql`. Coordinate the migration with deployment because it replaces the former shared access policies. Before rollout, add each approved legacy operator's Supabase Auth UUID to `public.legacy_event_operators` through the SQL editor. That grants access to existing ownerless events and lets the operator create events without checkout. Other hosts see only their own events.
+2. Set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` in the server environment. Register `/api/stripe/webhook` in Stripe for `checkout.session.completed` and `checkout.session.async_payment_succeeded`. Use test-mode keys, a separate Supabase project and R2 bucket, and set `STRIPE_CHECKOUT_ORIGIN` to the test deployment’s URL. Leave that origin unset in production.
+3. Enable host email signup and confirmations in Supabase, with custom SMTP and an allowed redirect for the auth callback (including `?next=/admin/events/new`). Configure the recovery flow described above.
+4. In Stripe test mode, create a host account, pay, create the event, verify a second host cannot manage it, and test guest QR uploads, gallery access, and host downloads. Verify cancellation and webhook replay, and confirm that a second event needs another purchase.
+5. Set the refund and gallery retention policies before live checkout. Refunds and disputes need manual reconciliation in this version. Review sales tax handling before enabling production payments. Production settings and live Stripe credentials are managed outside this repository.

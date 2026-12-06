@@ -1,3 +1,5 @@
+import { canAccessGuestFeature } from "@/lib/event-access";
+import { buildObjectKey, getExtensionFromMime, validateFileSize, validateFileType } from "@/lib/utils/file";
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { headObject } from "@/lib/r2/operations";
@@ -6,13 +8,19 @@ import { processImage } from "@/lib/media/process-image";
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { eventId, fileId, objectKey, contentType, fileSize, uploaderName } = body;
+    const { eventId, fileId, objectKey, uploaderName } = body;
 
-    if (!eventId || !fileId || !objectKey) {
+    if (typeof eventId !== "string" || typeof fileId !== "string" ||
+        typeof objectKey !== "string" || !/^[a-zA-Z0-9_-]+$/.test(fileId)) {
       return NextResponse.json(
         { error: "Missing required fields" },
         { status: 400 }
       );
+    }
+
+    if (!(await canAccessGuestFeature(eventId, "upload_enabled")) ||
+        !objectKey.startsWith(`events/${eventId}/original/`)) {
+      return NextResponse.json({ error: "Upload not available" }, { status: 404 });
     }
 
     // Verify the object exists in R2
@@ -26,15 +34,23 @@ export async function POST(request: NextRequest) {
 
     const supabase = createAdminClient();
 
+    const { data: event } = await supabase.from("events")
+      .select("allowed_types, max_file_size_mb").eq("id", eventId).maybeSingle();
+    if (!event || objectKey !== buildObjectKey(eventId, fileId, getExtensionFromMime(head.contentType), "original") ||
+        !validateFileType(head.contentType, event.allowed_types) ||
+        !validateFileSize(head.contentLength, event.max_file_size_mb)) {
+      return NextResponse.json({ error: "Invalid upload" }, { status: 400 });
+    }
+
     // Create media record
     const { data: media, error: insertError } = await supabase
       .from("media")
       .insert({
         event_id: eventId,
         object_key_original: objectKey,
-        type: contentType?.startsWith("video/") ? "video" : "image",
-        size_bytes: fileSize ?? head.contentLength,
-        mime_type: contentType ?? head.contentType,
+        type: head.contentType.startsWith("video/") ? "video" : "image",
+        size_bytes: head.contentLength,
+        mime_type: head.contentType,
         status: "processing",
         uploader_name: uploaderName || null,
         uploader_fingerprint:
