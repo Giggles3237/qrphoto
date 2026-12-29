@@ -18,7 +18,16 @@ Run `npm run build` to check the production build.
 
 ## Homepage
 
-The public homepage introduces the service and invites visitors to email chris@laskocreative.com to discuss their event. The contact buttons open the visitor’s email app with a prefilled subject and event questions; visitors review and send the email themselves. The contact address and link are configured in `src/lib/site.ts`. Existing hosts can still sign in and open their dashboard. Guests continue to access their event through `/e/[slug]`. Example homepage photography is stored locally in `public/marketing` (Unsplash); the sample QR code links to the homepage.
+The public homepage offers a local-only guest preview at `/demo`. Its printed sample code always opens the production demo. The designer at `/design` saves a single browser-local draft between steps. Drafts expire on read after seven days. The date is part of the greeting so hosts can scan their code before the event. No access tokens, uploaded files, passcodes or payment details belong in the draft.
+
+When checkout is configured, the preview leads into the existing host login and Stripe flow. Otherwise the final action opens email. After payment, the host reviews the prefilled form and publishes. The QR & print tab creates seven PNGs and a readme in a ZIP locally. Digital invitations should be sent with the event URL so recipients can open them on the same phone.
+
+### Release checks
+
+- Verify hosting permits commercial use. Confirm the production hostname, Stripe origin and authentication redirects agree. Preserve existing printed URLs during any domain change.
+- Test signup, returning login, checkout cancellation, webhook delay, successful return, reload, publishing once and discarding the draft. Test a second browser with no draft. Use test credentials only.
+- Print a table card and test on iOS and Android. Verify guest access with and without a passcode, gallery off and on, interrupted upload retry, and host ZIP export.
+- Confirm support ownership, hosting window, deletion process, refunds and customer terms before promoting the service. Configure availability checks for the public site and monitor failed checkout webhooks and uploads.
 
 ## Custom domain setup
 

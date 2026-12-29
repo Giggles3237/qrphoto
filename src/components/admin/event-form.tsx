@@ -29,7 +29,10 @@ import { BRAND_THEMES } from "@/lib/brands/themes";
 import type { Event, BrandKey, PrivacyMode } from "@/types";
 import { getPaletteSync } from "colorthief";
 
+import { key, themeFor, type Draft } from "@/lib/design";
+
 interface EventFormProps {
+  draft?: Draft;
   event?: Event;
   mode: "create" | "edit";
 }
@@ -41,8 +44,9 @@ function slugify(text: string): string {
     .replace(/^-|-$/g, "");
 }
 
-export function EventForm({ event, mode }: EventFormProps) {
+export function EventForm({ event, mode, draft }: EventFormProps) {
   const router = useRouter();
+  const design = draft ? themeFor(draft) : undefined;
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isUploadingLogo, setIsUploadingLogo] = useState(false);
@@ -51,8 +55,8 @@ export function EventForm({ event, mode }: EventFormProps) {
   const [showCropper, setShowCropper] = useState(false);
   const [showBgCropper, setShowBgCropper] = useState(false);
 
-  const [name, setName] = useState(event?.name ?? "");
-  const [slug, setSlug] = useState(event?.id ?? "");
+  const [name, setName] = useState(event?.name ?? draft?.name ?? "");
+  const [slug, setSlug] = useState(event?.id ?? (draft ? (slugify(draft.name).slice(0,48) || "event") + "-" + draft.saved.toString(36) : ""));
   const [brandKey, setBrandKey] = useState<BrandKey>(
     (event?.brand_key as BrandKey) ?? "default"
   );
@@ -60,7 +64,7 @@ export function EventForm({ event, mode }: EventFormProps) {
     event?.upload_enabled ?? true
   );
   const [galleryEnabled, setGalleryEnabled] = useState(
-    event?.gallery_enabled ?? false
+    event?.gallery_enabled ?? draft?.gallery ?? false
   );
   const [guestBookEnabled, setGuestBookEnabled] = useState(
     event?.guest_book_enabled ?? false
@@ -79,19 +83,19 @@ export function EventForm({ event, mode }: EventFormProps) {
   );
   const [logoRounded, setLogoRounded] = useState<boolean>(true);
   const [headingText, setHeadingText] = useState(
-    (event?.theme as Record<string, string>)?.heading_text ?? ""
+    (event?.theme as Record<string, string>)?.heading_text ?? design?.heading_text ?? ""
   );
   const [subheadingText, setSubheadingText] = useState(
-    (event?.theme as Record<string, string>)?.subheading_text ?? ""
+    (event?.theme as Record<string, string>)?.subheading_text ?? design?.subheading_text ?? ""
   );
   const [primaryColor, setPrimaryColor] = useState(
-    (event?.theme as Record<string, string>)?.primary_color ?? ""
+    (event?.theme as Record<string, string>)?.primary_color ?? design?.primary_color ?? ""
   );
   const [accentColor, setAccentColor] = useState(
-    (event?.theme as Record<string, string>)?.accent_color ?? ""
+    (event?.theme as Record<string, string>)?.accent_color ?? design?.accent_color ?? ""
   );
   const [backgroundColor, setBackgroundColor] = useState(
-    (event?.theme as Record<string, string>)?.background_color ?? ""
+    (event?.theme as Record<string, string>)?.background_color ?? design?.background_color ?? ""
   );
   const [backgroundUrl, setBackgroundUrl] = useState(
     (event?.theme as Record<string, string>)?.background_url ?? ""
@@ -106,7 +110,7 @@ export function EventForm({ event, mode }: EventFormProps) {
     (event?.theme as Record<string, any>)?.background_opacity ?? 50
   );
   const [headingFont, setHeadingFont] = useState(
-    (event?.theme as Record<string, string>)?.heading_font ?? "Playfair Display"
+    (event?.theme as Record<string, string>)?.heading_font ?? design?.heading_font ?? "Playfair Display"
   );
   const [bodyFont, setBodyFont] = useState(
     (event?.theme as Record<string, string>)?.body_font ?? "Inter"
@@ -394,6 +398,7 @@ export function EventForm({ event, mode }: EventFormProps) {
       );
 
       if (mode === "create") {
+        if (draft) { try { localStorage.removeItem(key); } catch {} }
         router.push(`/admin/events/${data.id}`);
       } else {
         setLoading(false);

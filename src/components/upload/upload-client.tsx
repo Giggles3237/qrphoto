@@ -72,6 +72,8 @@ export function UploadClient({
       await new Promise<void>((resolve, reject) => {
         const xhr = new XMLHttpRequest();
         xhr.open("PUT", uploadUrl);
+        xhr.timeout = 180_000;
+        xhr.ontimeout = () => reject(new Error("Upload timed out. Check your connection and retry this photo."));
         xhr.setRequestHeader("Content-Type", file.type);
 
         xhr.upload.onprogress = (e) => {

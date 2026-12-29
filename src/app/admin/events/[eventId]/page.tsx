@@ -3,6 +3,7 @@ import { isSupabaseConfigured, createClient } from "@/lib/supabase/server";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EventForm } from "@/components/admin/event-form";
 import { MediaGrid } from "@/components/admin/media-grid";
+import { resolveTheme } from "@/lib/brands";
 import { QRDisplay } from "@/components/admin/qr-display";
 import { EventDangerZone } from "@/components/admin/event-danger-zone";
 import type { Event, Media } from "@/types";
@@ -44,7 +45,7 @@ export default async function EventDetailPage({
           <TabsTrigger value="media">
             Media ({media?.length ?? 0})
           </TabsTrigger>
-          <TabsTrigger value="qr">QR Code</TabsTrigger>
+          <TabsTrigger value="qr">QR &amp; print</TabsTrigger>
           <TabsTrigger value="settings">Settings</TabsTrigger>
         </TabsList>
 
@@ -57,7 +58,7 @@ export default async function EventDetailPage({
         </TabsContent>
 
         <TabsContent value="qr" className="mt-6">
-          <QRDisplay eventId={eventId} eventName={event.name} />
+          <QRDisplay theme={resolveTheme(event.brand_key, event.theme)} eventId={eventId} eventName={event.name} />
         </TabsContent>
 
         <TabsContent value="settings" className="mt-6">

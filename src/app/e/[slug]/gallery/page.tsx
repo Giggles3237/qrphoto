@@ -27,7 +27,7 @@ export default async function GalleryPage({
   }
 
   // Check passcode protection
-  if (event.privacy_mode === "passcode" && event.passcode_hash) {
+  if (event.privacy_mode === "passcode") {
     const cookieStore = await cookies();
     const token = cookieStore.get(`event_access_${slug}`)?.value;
     if (!token || !verifyAccessToken(token, slug)) {

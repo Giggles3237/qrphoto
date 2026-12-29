@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { EventForm } from "@/components/admin/event-form";
+import { DesignedEvent } from "@/components/admin/designed-event";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -25,7 +25,7 @@ export default async function NewEventPage({
       <div>
         <h1 className="mb-6 text-3xl font-bold">Create Event</h1>
         {checkout === "complete" && <p role="status" className="mb-4">Order confirmed. Set up your event below.</p>}
-        <EventForm mode="create" />
+        <DesignedEvent paid />
       </div>
     );
   }
@@ -40,6 +40,7 @@ export default async function NewEventPage({
   return (
     <section className="max-w-lg space-y-4">
       <h1 className="text-3xl font-bold">Create your QRPhoto event</h1>
+      <DesignedEvent/>
       <p>One event for {EVENT_PRICE}. Guests scan your QR code to share their photos.</p>
       {checkout === "complete" ? (
         <>
