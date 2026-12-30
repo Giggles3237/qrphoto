@@ -78,7 +78,10 @@ export function EventForm({ event, mode }: EventFormProps) {
   const [logoUrl, setLogoUrl] = useState(
     displayBrandAssetUrl((event?.theme as Record<string, string>)?.logo_url) ?? ""
   );
-  const [logoRounded, setLogoRounded] = useState<boolean>(true);
+  const [logoOriginalUrl, setLogoOriginalUrl] = useState(
+    displayBrandAssetUrl(event?.theme.logo_original_url ?? event?.theme.logo_url) ?? ""
+  );
+  const [logoRounded, setLogoRounded] = useState<boolean>(event?.theme.logo_rounded ?? false);
   const [headingText, setHeadingText] = useState(
     (event?.theme as Record<string, string>)?.heading_text ?? ""
   );
@@ -96,6 +99,12 @@ export function EventForm({ event, mode }: EventFormProps) {
   );
   const [backgroundUrl, setBackgroundUrl] = useState(
     displayBrandAssetUrl((event?.theme as Record<string, string>)?.background_url) ?? ""
+  );
+  const [backgroundOriginalUrl, setBackgroundOriginalUrl] = useState(
+    displayBrandAssetUrl(event?.theme.background_original_url ?? event?.theme.background_url) ?? ""
+  );
+  const [backgroundFit, setBackgroundFit] = useState<"contain" | "cover">(
+    event?.theme.background_fit ?? (event ? "cover" : "contain")
   );
   const [shareText, setShareText] = useState(
     (event?.theme as Record<string, string>)?.share_text ?? ""
@@ -143,9 +152,9 @@ export function EventForm({ event, mode }: EventFormProps) {
       }
 
       setLogoUrl(data.url);
-      toast.success("Logo uploaded successfully");
-      // Set rounded default if it looks like a logo
-      setLogoRounded(true);
+      setLogoOriginalUrl(data.url);
+      setLogoRounded(false);
+      toast.success("Original logo uploaded");
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Failed to upload logo";
       setError(msg);
@@ -155,10 +164,16 @@ export function EventForm({ event, mode }: EventFormProps) {
     }
   }
 
-  async function handleCroppedLogo(croppedBlob: Blob) {
-    setIsUploadingLogo(true);
+  async function handleCroppedLogo(croppedBlob: Blob | null) {
     setShowCropper(false);
     setError(null);
+    if (!croppedBlob) {
+      setLogoUrl(logoOriginalUrl || logoUrl);
+      setLogoRounded(false);
+      toast.success("Full original logo selected");
+      return;
+    }
+    setIsUploadingLogo(true);
 
     const formData = new FormData();
     const filename = `logo-${Date.now()}.png`;
@@ -211,7 +226,9 @@ export function EventForm({ event, mode }: EventFormProps) {
       }
 
       setBackgroundUrl(data.url);
-      toast.success("Background image uploaded successfully");
+      setBackgroundOriginalUrl(data.url);
+      setBackgroundFit("contain");
+      toast.success("Original background uploaded");
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Failed to upload background";
       setError(msg);
@@ -224,10 +241,9 @@ export function EventForm({ event, mode }: EventFormProps) {
   async function handleCroppedBackground(
     croppedBlob: Blob | null,
     blur: number,
-    opacity: number
+    opacity: number,
+    fit: "contain" | "cover"
   ) {
-    setBackgroundBlur(blur);
-    setBackgroundOpacity(opacity);
     setShowBgCropper(false);
 
     if (croppedBlob) {
@@ -254,7 +270,10 @@ export function EventForm({ event, mode }: EventFormProps) {
         }
 
         setBackgroundUrl(data.url);
-        toast.success("Background designer changes applied");
+        setBackgroundFit(fit);
+        setBackgroundBlur(blur);
+        setBackgroundOpacity(opacity);
+        toast.success("Background crop applied; original retained");
       } catch (err) {
         const msg =
           err instanceof Error
@@ -266,7 +285,11 @@ export function EventForm({ event, mode }: EventFormProps) {
         setIsUploadingBackground(false);
       }
     } else {
-      toast.success("Background settings updated");
+      setBackgroundUrl(backgroundOriginalUrl || backgroundUrl);
+      setBackgroundFit(fit);
+      setBackgroundBlur(blur);
+      setBackgroundOpacity(opacity);
+      toast.success("Full original background selected");
     }
   }
 
@@ -326,11 +349,13 @@ export function EventForm({ event, mode }: EventFormProps) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (isUploadingLogo || isUploadingBackground) return;
     setLoading(true);
     setError(null);
 
     const theme: Record<string, any> = {};
     if (logoUrl) theme.logo_url = logoUrl;
+    if (logoOriginalUrl) theme.logo_original_url = logoOriginalUrl;
     theme.logo_rounded = logoRounded;
     if (headingText) theme.heading_text = headingText;
     if (subheadingText) theme.subheading_text = subheadingText;
@@ -338,6 +363,8 @@ export function EventForm({ event, mode }: EventFormProps) {
     if (accentColor) theme.accent_color = accentColor;
     if (backgroundColor) theme.background_color = backgroundColor;
     if (backgroundUrl) theme.background_url = backgroundUrl;
+    if (backgroundOriginalUrl) theme.background_original_url = backgroundOriginalUrl;
+    theme.background_fit = backgroundFit;
     theme.background_blur = backgroundBlur;
     theme.background_opacity = backgroundOpacity;
     theme.heading_font = headingFont;
@@ -618,7 +645,7 @@ export function EventForm({ event, mode }: EventFormProps) {
               {logoUrl ? (
                 <div className="flex flex-col gap-2">
                   <div className="relative group">
-                    <div className={`h-20 w-20 bg-muted border overflow-hidden flex items-center justify-center rounded-full ${!logoRounded ? 'p-2' : ''}`}>
+                    <div className={`h-20 w-20 bg-muted border overflow-hidden flex items-center justify-center ${logoRounded ? 'rounded-full' : 'rounded-lg p-2'}`}>
                       <img
                         src={logoUrl}
                         alt="Logo Preview"
@@ -627,7 +654,7 @@ export function EventForm({ event, mode }: EventFormProps) {
                     </div>
                     <button
                       type="button"
-                      onClick={() => setLogoUrl("")}
+                      onClick={() => { setLogoUrl(""); setLogoOriginalUrl(""); }}
                       className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full p-1 shadow-sm opacity-0 group-hover:opacity-100 transition-opacity"
                     >
                       <X className="h-3 w-3" />
@@ -641,7 +668,7 @@ export function EventForm({ event, mode }: EventFormProps) {
                     onClick={() => setShowCropper(true)}
                   >
                     <Crop className="h-3 w-3" />
-                    Adjust Crop
+                    Adjust Logo
                   </Button>
                 </div>
               ) : (
@@ -686,12 +713,12 @@ export function EventForm({ event, mode }: EventFormProps) {
                       <img
                         src={backgroundUrl}
                         alt="Background Preview"
-                        className="h-full w-full object-cover"
+                        className={`h-full w-full ${backgroundFit === "contain" ? "object-contain" : "object-cover"}`}
                       />
                     </div>
                     <button
                       type="button"
-                      onClick={() => setBackgroundUrl("")}
+                      onClick={() => { setBackgroundUrl(""); setBackgroundOriginalUrl(""); }}
                       className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full p-1 shadow-sm opacity-0 group-hover:opacity-100 transition-opacity"
                     >
                       <X className="h-3 w-3" />
@@ -742,7 +769,7 @@ export function EventForm({ event, mode }: EventFormProps) {
 
           {showCropper && logoUrl && (
             <LogoCropper
-              imageSrc={logoUrl}
+              imageSrc={logoOriginalUrl || logoUrl}
               onCropComplete={handleCroppedLogo}
               onClose={() => setShowCropper(false)}
             />
@@ -750,7 +777,7 @@ export function EventForm({ event, mode }: EventFormProps) {
 
           {showBgCropper && backgroundUrl && (
             <BackgroundCropper
-              imageSrc={backgroundUrl}
+              imageSrc={backgroundOriginalUrl || backgroundUrl}
               initialBlur={backgroundBlur}
               initialOpacity={backgroundOpacity}
               backgroundColor={backgroundColor}
@@ -997,7 +1024,7 @@ export function EventForm({ event, mode }: EventFormProps) {
             >
               {backgroundUrl && (
                 <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-                  <img src={backgroundUrl} alt="" className="w-full h-full object-cover" style={{ filter: `blur(${backgroundBlur}px)`, opacity: (100 - backgroundOpacity) / 100 }} />
+                  <img src={backgroundUrl} alt="" className={`w-full h-full ${backgroundFit === "contain" ? "object-contain" : "object-cover"}`} style={{ filter: `blur(${backgroundBlur}px)` }} />
                   <div className="absolute inset-0" style={{ backgroundColor: backgroundColor || "#FFFFFF", opacity: backgroundOpacity / 100 }} />
                 </div>
               )}
@@ -1005,8 +1032,8 @@ export function EventForm({ event, mode }: EventFormProps) {
               <div className="relative z-10 text-center space-y-4">
                 {logoUrl && (
                   <div className="flex justify-center mb-4">
-                    <div className="h-16 w-16 rounded-full bg-white shadow-sm overflow-hidden flex items-center justify-center border">
-                      <img src={logoUrl} alt="Logo" className="h-full w-full object-cover" />
+                    <div className={`h-16 w-16 bg-white shadow-sm overflow-hidden flex items-center justify-center border ${logoRounded ? "rounded-full" : "rounded-lg p-1"}`}>
+                      <img src={logoUrl} alt="Logo" className={`h-full w-full ${logoRounded ? "object-cover" : "object-contain"}`} />
                     </div>
                   </div>
                 )}
@@ -1053,7 +1080,7 @@ export function EventForm({ event, mode }: EventFormProps) {
       </Card>
 
       <div className="flex gap-3">
-        <Button type="submit" disabled={loading}>
+        <Button type="submit" disabled={loading || isUploadingLogo || isUploadingBackground}>
           {loading
             ? mode === "create"
               ? "Creating..."

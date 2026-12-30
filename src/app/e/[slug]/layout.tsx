@@ -93,7 +93,7 @@ export default async function EventLayout({
           <img
             src={theme.background_url}
             alt=""
-            className="w-full h-full object-cover"
+            className={`w-full h-full ${theme.background_fit === "contain" ? "object-contain" : "object-cover"}`}
             style={{ filter: `blur(${blurValue}px)` }}
           />
           {/* Subtle overlay to ensure text readability */}
@@ -113,7 +113,7 @@ export default async function EventLayout({
           <div className="max-w-5xl mx-auto px-4 sm:px-6 flex flex-row sm:flex-col items-center justify-between sm:justify-center py-3 sm:pt-8 sm:pb-4 gap-0 sm:gap-6">
             {theme.logo_url && (
               <Link href={`/e/${slug}`} className="transition-transform hover:scale-105">
-                <div className={`relative overflow-hidden flex items-center justify-center bg-white shadow-sm rounded-full h-12 w-12 sm:h-32 sm:w-32 ${!theme.logo_rounded ? 'p-1.5 sm:p-4' : ''}`}>
+                <div className={`relative overflow-hidden flex items-center justify-center bg-white shadow-sm h-12 w-12 sm:h-32 sm:w-32 ${theme.logo_rounded ? 'rounded-full' : 'rounded-lg p-1.5 sm:p-4'}`}>
                   <img
                     src={theme.logo_url}
                     alt="Event logo"
