@@ -26,6 +26,7 @@ import { toast } from "sonner";
 import { LogoCropper } from "./logo-cropper";
 import { BackgroundCropper } from "./background-cropper";
 import { BRAND_THEMES } from "@/lib/brands/themes";
+import { displayBrandAssetUrl } from "@/lib/branding-assets";
 import type { Event, BrandKey, PrivacyMode } from "@/types";
 import { getPaletteSync } from "colorthief";
 
@@ -75,7 +76,7 @@ export function EventForm({ event, mode }: EventFormProps) {
 
   // Theme overrides
   const [logoUrl, setLogoUrl] = useState(
-    (event?.theme as Record<string, any>)?.logo_url ?? ""
+    displayBrandAssetUrl((event?.theme as Record<string, string>)?.logo_url) ?? ""
   );
   const [logoRounded, setLogoRounded] = useState<boolean>(true);
   const [headingText, setHeadingText] = useState(
@@ -94,7 +95,7 @@ export function EventForm({ event, mode }: EventFormProps) {
     (event?.theme as Record<string, string>)?.background_color ?? ""
   );
   const [backgroundUrl, setBackgroundUrl] = useState(
-    (event?.theme as Record<string, string>)?.background_url ?? ""
+    displayBrandAssetUrl((event?.theme as Record<string, string>)?.background_url) ?? ""
   );
   const [shareText, setShareText] = useState(
     (event?.theme as Record<string, string>)?.share_text ?? ""
