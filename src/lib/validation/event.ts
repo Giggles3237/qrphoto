@@ -14,6 +14,7 @@ export const createEventSchema = z.object({
   theme: z
     .object({
       logo_url: z.string().nullable().optional(),
+      logo_original_url: z.string().nullable().optional(),
       logo_rounded: z.boolean().optional(),
       primary_color: z.string().optional(),
       accent_color: z.string().optional(),
@@ -21,6 +22,8 @@ export const createEventSchema = z.object({
       heading_text: z.string().optional(),
       subheading_text: z.string().optional(),
       background_url: z.string().nullable().optional(),
+      background_original_url: z.string().nullable().optional(),
+      background_fit: z.enum(["contain", "cover"]).optional(),
       background_blur: z.number().min(0).max(20).optional(),
       background_opacity: z.number().min(0).max(100).optional(),
       heading_font: z.string().optional(),
