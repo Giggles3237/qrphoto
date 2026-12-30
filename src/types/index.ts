@@ -5,6 +5,7 @@ export type MediaType = 'image' | 'video';
 
 export interface BrandTheme {
   logo_url: string | null;
+  logo_original_url?: string | null;
   logo_rounded?: boolean;
   primary_color: string;
   accent_color: string;
@@ -12,6 +13,8 @@ export interface BrandTheme {
   heading_text: string;
   subheading_text: string;
   background_url: string | null;
+  background_original_url?: string | null;
+  background_fit?: "contain" | "cover";
   background_blur?: number;
   background_opacity?: number;
   heading_font?: string;
