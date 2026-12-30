@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { r2Client, R2_BUCKET } from "@/lib/r2/client";
 import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { nanoid } from "nanoid";
+import { BRAND_ASSET_PREFIX, brandingAssetPath } from "@/lib/branding-assets";
 
 export async function POST(request: NextRequest) {
   try {
@@ -32,7 +33,8 @@ export async function POST(request: NextRequest) {
 
     const buffer = Buffer.from(await file.arrayBuffer());
     const fileExtension = file.type.split("/")[1];
-    const fileName = `brands/uploads/${nanoid()}.${fileExtension}`;
+    const assetName = `${nanoid()}.${fileExtension}`;
+    const fileName = BRAND_ASSET_PREFIX + assetName;
 
     await r2Client.send(
       new PutObjectCommand({
@@ -43,7 +45,7 @@ export async function POST(request: NextRequest) {
       })
     );
 
-    const publicUrl = `${process.env.R2_PUBLIC_URL}/${fileName}`;
+    const publicUrl = brandingAssetPath(assetName);
 
     return NextResponse.json({ url: publicUrl });
   } catch (error) {
