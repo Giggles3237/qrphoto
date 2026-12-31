@@ -74,6 +74,10 @@ export async function POST(request: NextRequest) {
 
     const { passcode, ...eventData } = parsed.data;
 
+    if (eventData.privacy_mode === "passcode" && !passcode?.trim()) {
+      return NextResponse.json({ error: "Enter a passcode of 4–32 characters." }, { status: 400 });
+    }
+
     // Hash passcode if provided
     const insertData: Record<string, unknown> = { ...eventData };
     if (passcode && eventData.privacy_mode === "passcode") {

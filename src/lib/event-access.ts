@@ -23,7 +23,8 @@ export async function canAccessGuestFeature(
     if (event.ends_at && Date.parse(event.ends_at) < now) return false;
   }
 
-  if (event.privacy_mode !== "passcode" || !event.passcode_hash) return true;
+  if (event.privacy_mode !== "passcode") return true;
+  if (!event.passcode_hash) return false;
   const token = (await cookies()).get(`event_access_${eventId}`)?.value;
   return Boolean(token && verifyAccessToken(token, eventId));
 }

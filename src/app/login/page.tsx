@@ -28,7 +28,7 @@ function LoginForm() {
     ? requestedPath
     : "/admin/dashboard";
   const isNewEvent = destination === "/admin/events/new";
-  const [creatingAccount, setCreatingAccount] = useState(false);
+  const [creatingAccount, setCreatingAccount] = useState(isNewEvent);
   const [notice, setNotice] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {

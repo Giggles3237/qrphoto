@@ -60,6 +60,16 @@ export async function PATCH(
   const { passcode, ...updateData } = parsed.data;
   const finalData: Record<string, unknown> = { ...updateData };
 
+  if (updateData.privacy_mode === "passcode" && passcode === undefined) {
+    const { data: current } = await supabase.from("events")
+      .select("privacy_mode, passcode_hash").eq("id", eventId).single();
+    if (current?.privacy_mode !== "passcode" || !current.passcode_hash) {
+      return NextResponse.json({ error: "Set a passcode before enabling protection." }, { status: 400 });
+    }
+  }
+  if (passcode !== undefined && !passcode.trim()) {
+    return NextResponse.json({ error: "Enter a nonblank passcode." }, { status: 400 });
+  }
   if (passcode !== undefined) {
     finalData.passcode_hash = passcode ? await hashPasscode(passcode) : null;
   }

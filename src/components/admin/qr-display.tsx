@@ -12,12 +12,17 @@ import {
 import { Download, Copy, Check } from "lucide-react";
 import { getEventUrl } from "@/lib/site";
 
+import type { BrandTheme } from "@/types";
+
 interface QRDisplayProps {
+  theme: Partial<BrandTheme>;
   eventId: string;
   eventName: string;
 }
 
-export function QRDisplay({ eventId, eventName }: QRDisplayProps) {
+export function QRDisplay({ eventId, eventName, theme }: QRDisplayProps) {
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [copied, setCopied] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
 
@@ -55,6 +60,20 @@ export function QRDisplay({ eventId, eventName }: QRDisplayProps) {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          <Button disabled={busy} onClick={async () => {
+            setBusy(true);
+            setFailed(false);
+            try {
+              const { printKit } = await import("@/lib/print-kit");
+              await printKit(eventId, eventName, theme);
+            } catch {
+              setFailed(true);
+            } finally {
+              setBusy(false);
+            }
+          }}>{busy ? "Preparing signs…" : "Download print kit (.zip)"}</Button>
+          {failed && <p role="alert">Couldn’t prepare your kit. Try again on a desktop or download the individual QR below.</p>}
+          <p className="text-sm">Includes 4×6, 5×7, 8×10 and 18×24 signs, a pocket card, an invitation and a social post. Test a print before ordering copies.</p>
           <div className="flex justify-center p-6 bg-white rounded-lg border">
             {qrDataUrl ? (
               <img
